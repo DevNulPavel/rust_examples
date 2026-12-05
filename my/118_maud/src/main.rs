@@ -6,8 +6,8 @@ use maud::{DOCTYPE, Markup, PreEscaped, html};
 enum Princess {
     Celestia,
     Luna,
-    Cadance,
-    TwilightSparkle,
+    // Cadance,
+    // TwilightSparkle,
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -254,11 +254,62 @@ fn main() {
             Princess::Celestia => {
                 p { "Sister, please stop reading my diary. It's rude." }
             },
-            _ => p { "Nothing to see here; move along." }
+            // _ => p { "Nothing to see here; move along." }
         }
         "\n\n"
     };
 
     // Конвертация шаблона в обычную строку для вывода
     println!("{}", markup.into_string());
+
+    // Пример формирования в виде шаблона
+    {
+        // Встраиваемый блок какой-то
+        let greeting_box = html! {
+            div { "Greetings, Maud." }
+        };
+
+        // Формируем страничку
+        let page_markup = full_page_1("Hello!", greeting_box);
+
+        // Конвертация шаблона в обычную строку для вывода
+        println!("{}", page_markup.into_string());
+    }
+}
+
+/// Базовый заголовок для встраивания с кастомным `page_title`.
+fn header(page_title: &str) -> Markup {
+    html! {
+        (DOCTYPE)
+        meta charset="utf-8";
+        title { (page_title) }
+    }
+}
+
+/// Шаблонный конец странички
+fn footer() -> Markup {
+    html! {
+        footer {
+            a href="rss.atom" { "RSS Feed" }
+        }
+    }
+}
+
+/// Конечная верстка странички сразу из многих кусков.
+///
+/// Дополнительно принимает `greeting_box` типа `Markup`, а не `&str`.
+fn full_page_1(title: &str, greeting_box: Markup) -> Markup {
+    html! {
+        // Add the header markup to the page
+        (header(title))
+
+        // Отдельно заголовок какой-то
+        h1 { (title) }
+
+        // Встраиваемая другая верстка
+        (greeting_box)
+
+        // Конец странички
+        (footer())
+    }
 }
