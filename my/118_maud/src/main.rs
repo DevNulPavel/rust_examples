@@ -4,10 +4,16 @@ use maud::{DOCTYPE, Markup, PreEscaped, html};
 
 fn main() {
     // Подставляемые переменные, которые экранируются автоматически при подстановке
-    let name = "Lyra";
+    let name_1 = "Lyra";
     let best_pony = "Pinkie Pie";
     let numbers = [1, 2, 3, 4];
     let secret_message = "test";
+    const GITHUB: &str = "https://github.com";
+    let name_2 = "rarity";
+    let severity = "critical";
+    let post = "<p>Pre-escaped</p>";
+    let allow_editing = true;
+    let cuteness = 95;
 
     // Создание форматированного текста
     let markup: Markup = html! {
@@ -16,7 +22,7 @@ fn main() {
         "\n\n"
 
         // Непосредственно форматирование текста
-        p { "Hi, " (name) "!" }
+        p { "Hi, " (name_1) "!" }
         "\n\n"
 
         // Добавление переноса строки в варианте <br></br>
@@ -140,6 +146,47 @@ fn main() {
             "Nothing to see here, move along."
         }
         "\n\n"
+
+        // Есть такая вот интересная возможность объединять вместе сразу несколько текстов в аттрибутах и тд
+        a href={ (GITHUB) "/lambda-fairy/maud" } {
+            "Fork me on GitHub"
+        }
+        "\n\n"
+
+        // Так же можно делать подстановки в именах классов и идентификаторах,
+        // даже вместе их объединяя.
+        aside #(name_2) {
+            p.{ "color-" (severity) } { "This is the worst! Possible! Thing!" }
+        }
+        "\n\n"
+
+        // Подставляться может на самом деле любой тип, который реализует трейт Render.
+        // Так же можно делать подстановки в функции различные уже готовые.
+        h1 { "My super duper blog post" }
+        (PreEscaped(post))
+        "\n\n"
+        
+        // С помощью синтаксиса в квадратных скобках мы можем указывать различные
+        // условия, которые позволяют добавлять или нет аттрибуты.
+        p contenteditable[allow_editing] {
+            "Edit me, I "
+            em { "dare" }
+            " you."
+        }
+        p.cute[cuteness > 50] { "Squee!" }
+        "\n\n"
+
+        // В коде можно указывать отдельные переменные с помощью синтаксиса @.
+        // Еще можно делать опциональные аттрибуты только если они имеют значение 
+        // Some, а если None - аттрибут вообще не будет добавляться.
+        p title=[Some("Good password")] { "Correct horse" }
+        @let value = Some(42);
+        input value=[value];
+        @let title: Option<&str> = None;
+        p title=[title] { "Battery staple" }
+        "\n\n"
+
+        
     };
 
     // Конвертация шаблона в обычную строку для вывода
