@@ -1,0 +1,119 @@
+use maud::{DOCTYPE, Markup, PreEscaped, html};
+
+////////////////////////////////////////////////////////////////////////////////
+
+fn main() {
+    // Какое-то вставляемое имя
+    let name = "Lyra";
+
+    // Создание форматированного текста
+    let markup: Markup = html! {
+        // Так можно интегрировать стандартный <!DOCTYPE html> в начале текста
+        (DOCTYPE)
+        "\n\n"
+
+        // Непосредственно форматирование текста
+        p { "Hi, " (name) "!" }
+        "\n\n"
+
+        // Добавление переноса строки в варианте <br></br>
+        br {}
+        // Либо можно в варианте <br> с помощью окончания в виде ;
+        br;
+        "\n\n"
+
+        // Просто какой-то вставляемый текст
+        "Test string"
+        "\n\n"
+
+        // Заранее предформатированная строка с переносами в тексте
+        // и с сохранением отступов в тексте.
+        pre {
+            r#"
+                Rocks, these are my rocks.
+                Sediments make me sedimental.
+                Smooth and round,
+                Asleep in the ground.
+                Shades of brown
+                And gray.
+            "#
+        }
+        "\n\n"
+
+        // По умолчанию разные HTML теги тут в тексте у нас экранируются,
+        // пример такого текста ниже.
+        "<script>alert(\"XSS\")</script>\n"
+        // Но мы можем вставить строку, где уже заранее готовый HTML,
+        // который не надо экранировать никак специально.
+        (PreEscaped("<script>alert(\"XSS\")</script>"))  // <script>...
+        "\n\n"
+
+        // Так можно добавлять различные теги, оборачивающие какой-то текст
+        h1 { "Poem" }
+        p {
+            strong { "Rock," }
+            " you are a rock."
+        }
+        "\n\n"
+
+        // Таким образом можно добавлять еще разные аттрибуты у тегов
+        link rel="stylesheet" href="poetry.css";
+        "\n\n"
+
+        // Еще пример аттрибутов у элементов
+        article data-index="12345" {
+            h1 { "My blog" }
+            tag-cloud { "pinkie pie pony cute" }
+        }
+        "\n\n"
+
+        ul {
+            li {
+                a href="about:blank" { "Apple Bloom" }
+            }
+            li class="lower-middle" {
+                "Sweetie Belle"
+            }
+            li dir="rtl" {
+                "Scootaloo "
+                small { "(also a chicken)" }
+            }
+        }
+        "\n\n"
+
+        form {
+            // Таким образом можно указывать просто аттрибуты без значений - "checked"
+            input type="checkbox" name="cupcakes" checked;
+            // Но есть еще и старый совместимый способ - "checked?"
+            // input type="checkbox" name="cupcakes" checked?;
+            " "
+            label for="cupcakes" { "Do you like cupcakes?" }
+        }
+        "\n\n"
+
+        // Есть такой способ указания идентификаторов - "#cannon"
+        // и сразу пачки классов у элементов - ".big.scary.bright-red"
+        input #cannon .big.scary.bright-red type="button" value="Launch Party Cannon";
+        // Раньше нужно было обязательно делать префикс в виде пробела перед символом "#":
+        // input #pinkie;
+        // Такой же вариант работает на версии rust 2018 и выше
+        // input#pinkie;
+        "\n\n"
+
+        // Еще имена классов и идентификаторов можно указывать в кавычках для
+        // случаев, когда они нормально не парсятся. Вроде бы из-за цифр и тд в тексте.
+        div."col-sm-2" { "Bootstrap column!" }
+        "\n\n"
+
+        // Если у нас не указывается конкретный тип, а сразу класс или id,
+        // то тут у нас тогда подразумевается именно div
+        #main {
+            "Main content!"
+            .tip { "Storing food in a refrigerator can make it 20% cooler." }
+        }
+        "\n\n"
+    };
+
+    // Конвертация шаблона в обычную строку для вывода
+    println!("{}", markup.into_string());
+}
