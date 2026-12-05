@@ -3,8 +3,11 @@ use maud::{DOCTYPE, Markup, PreEscaped, html};
 ////////////////////////////////////////////////////////////////////////////////
 
 fn main() {
-    // Какое-то вставляемое имя
+    // Подставляемые переменные, которые экранируются автоматически при подстановке
     let name = "Lyra";
+    let best_pony = "Pinkie Pie";
+    let numbers = [1, 2, 3, 4];
+    let secret_message = "test";
 
     // Создание форматированного текста
     let markup: Markup = html! {
@@ -110,6 +113,31 @@ fn main() {
         #main {
             "Main content!"
             .tip { "Storing food in a refrigerator can make it 20% cooler." }
+        }
+        "\n\n"
+
+        // Примеры подстановки различных значений в текст
+        p { "Hi, " (best_pony) "!" }
+        p {
+            "I have " (numbers.len()) " numbers, "
+            "and the first one is " (numbers[0])
+        }
+        "\n\n"
+
+        // Есть даже такая вот интересная возможность выполнять какой-то произвольный код.
+        // Но данный код обязательно должен возвращать какую-то строку для подстановки в текст.
+        p {
+            ({
+                // let f: Foo = something_convertible_to_foo()?;
+                // f.time().format("%H%Mh")
+                "Test code"
+            })
+        }
+        "\n\n"
+
+        // Есть еще такая интересная возможность подставлять текст сразу прямо в аттрибуты тегов
+        p title=(secret_message) {
+            "Nothing to see here, move along."
         }
         "\n\n"
     };
