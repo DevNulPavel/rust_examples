@@ -2,6 +2,16 @@ use maud::{DOCTYPE, Markup, PreEscaped, html};
 
 ////////////////////////////////////////////////////////////////////////////////
 
+#[derive(PartialEq)]
+enum Princess {
+    Celestia,
+    Luna,
+    Cadance,
+    TwilightSparkle,
+}
+
+////////////////////////////////////////////////////////////////////////////////
+
 fn main() {
     // Подставляемые переменные, которые экранируются автоматически при подстановке
     let name_1 = "Lyra";
@@ -14,6 +24,9 @@ fn main() {
     let post = "<p>Pre-escaped</p>";
     let allow_editing = true;
     let cuteness = 95;
+    let user_1 = Princess::Celestia;
+    let user_2 = Some("Pinkie Pie");
+    let names = ["Applejack", "Rarity", "Fluttershy"];
 
     // Создание форматированного текста
     let markup: Markup = html! {
@@ -165,7 +178,7 @@ fn main() {
         h1 { "My super duper blog post" }
         (PreEscaped(post))
         "\n\n"
-        
+
         // С помощью синтаксиса в квадратных скобках мы можем указывать различные
         // условия, которые позволяют добавлять или нет аттрибуты.
         p contenteditable[allow_editing] {
@@ -177,7 +190,7 @@ fn main() {
         "\n\n"
 
         // В коде можно указывать отдельные переменные с помощью синтаксиса @.
-        // Еще можно делать опциональные аттрибуты только если они имеют значение 
+        // Еще можно делать опциональные аттрибуты только если они имеют значение
         // Some, а если None - аттрибут вообще не будет добавляться.
         p title=[Some("Good password")] { "Correct horse" }
         @let value = Some(42);
@@ -186,7 +199,64 @@ fn main() {
         p title=[title] { "Battery staple" }
         "\n\n"
 
-        
+        // Так же можно прямо в коде шаблонов дополнительно делать различные условия форматирования
+        @if user_1 == Princess::Luna {
+            h1 { "Super secret woona to-do list" }
+            ul {
+                li { "Nuke the Crystal Empire" }
+                li { "Kick a puppy" }
+                li { "Evil laugh" }
+            }
+        } @else if user_1 == Princess::Celestia {
+            p { "Sister, please stop reading my diary. It's rude." }
+        } @else {
+            p { "Nothing to see here; move along." }
+        }
+        "\n\n"
+
+        // Можно так же еще использовать конструкцию if let
+        @if let Some(name) = user_2 {
+            (name)
+        } @else {
+            "stranger"
+        }
+        "\n\n"
+
+        // Можно использовать сразу же циклы для верстки
+        @for name in &names {
+            li { (name) }
+        }
+        "\n\n"
+
+        // Так же внутри циклов можно удобно создавать просто переменные различные локальные
+        @for name in &names {
+            @let first_letter = name.chars().next().unwrap();
+            p {
+                "The first letter of "
+                b { (name) }
+                " is "
+                b { (first_letter) }
+                "."
+            }
+        }
+        "\n\n"
+
+        // Так же само собой нам доступны конструкции match
+        @match user_1 {
+            Princess::Luna => {
+                h1 { "Super secret woona to-do list" }
+                ul {
+                    li { "Nuke the Crystal Empire" }
+                    li { "Kick a puppy" }
+                    li { "Evil laugh" }
+                }
+            },
+            Princess::Celestia => {
+                p { "Sister, please stop reading my diary. It's rude." }
+            },
+            _ => p { "Nothing to see here; move along." }
+        }
+        "\n\n"
     };
 
     // Конвертация шаблона в обычную строку для вывода
